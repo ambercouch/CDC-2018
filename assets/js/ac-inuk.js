@@ -185,6 +185,8 @@ ACINUK = {
 
 
       $menu.each(function (i, el) {
+        // Contextual service widgets use native, keyboard-accessible buttons.
+        if (el.hasAttribute('data-cdc-context-group')) return;
         console.log('element');
         console.log(jQuery(el));
 

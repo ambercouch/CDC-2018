@@ -9,3 +9,6 @@ gulpfile.js
 .DS_Store
 
 .revision
+
+# Keep the reproducible build configuration in source control.
+!gulpfile.js

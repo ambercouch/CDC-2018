@@ -1,0 +1,17 @@
+/* Scope every rule to the two managed service sidebars. No-JS uses parent menus. */
+[data-cdc-context-group="prosthodontics"],
+[data-cdc-context-group="facial-aesthetics"] { display: none !important; }
+html[data-cdc-service-context="prosthodontics"] [data-cdc-context-group="default"],
+html[data-cdc-service-context="facial-aesthetics"] [data-cdc-context-group="default"] { display: none !important; }
+html[data-cdc-service-context="prosthodontics"] [data-cdc-context-group="prosthodontics"],
+html[data-cdc-service-context="facial-aesthetics"] [data-cdc-context-group="facial-aesthetics"] { display: block !important; }
+[data-cdc-context-group] .menu { max-height: none !important; }
+[data-cdc-context-group] [hidden] { display: none !important; }
+[data-cdc-context-group] button.menu__toggle--page {
+    width: 100%; border: 0; border-radius: 0; margin: 0;
+    font: inherit; text-align: left; cursor: pointer;
+}
+[data-cdc-context-group] button.menu__toggle--page:focus-visible { outline: 2px solid #650360; outline-offset: 2px; }
+@media (max-width: 799px) {
+    [data-cdc-context-group]:not([data-cdc-menu-ready]) .title--widget { display: block !important; }
+}

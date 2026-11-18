@@ -22,3 +22,5 @@ require( get_template_directory() . '/lib/ac-staff-member-clear-cache.php' );
  * Implement the Custom Header feature
  */
 //require( get_template_directory() . '/lib/extras/custom-header.php' );
+
+require( get_template_directory() . '/lib/ac-service-navigation.php' );
