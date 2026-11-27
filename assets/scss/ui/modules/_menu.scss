@@ -42,9 +42,12 @@
 .menu--services__title-text {
   position: relative;
   &::after {
-    // TODO: Add the down-primary svg file to the folder and uncomment this line
-    // content: url("assets/images/svg/down-primary.svg");
-    content: url("assets/images/svg/down.svg");
+    // Preserve the deployed CSS-only chevron without an SVG dependency.
+    content: "";
+    box-sizing: border-box;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    pointer-events: none;
     display: inline-block;
     position: absolute;
     top: 50%;
@@ -52,7 +55,7 @@
     width: 10px;
     height: 10px;
     margin-left: 0.1em;
-    transform: translateY(-50%) rotate(-90deg);
+    transform: translateY(-50%) rotate(-45deg);
   }
 }
 
@@ -223,23 +226,7 @@
         text-shadow: none;
         justify-content: flex-start;
 
-        .menu--services__title-text {
-          position: relative;
 
-          &::after {
-            // TODO: Add the down-primary svg file to the folder and uncomment this line
-            // content: url("assets/images/svg/down-primary.svg");
-            content: url("assets/images/svg/down.svg");
-            display: inline-block;
-            position: absolute;
-            top: 50%;
-            left: 100%;
-            width: 10px;
-            height: 10px;
-            margin-left: 0.1em;
-            transform: translateY(-50%) rotate(-90deg);
-          }
-        }
       }
 
       &:hover {
@@ -254,9 +241,7 @@
           color: white;
           text-shadow: none;
 
-          .menu--services__title-text::after {
-            content: url("assets/images/svg/down.svg");
-          }
+
         }
       }
     }

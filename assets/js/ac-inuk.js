@@ -180,27 +180,7 @@ ACINUK = {
 
       console.log('page');
       var ac_window = jQuery(window);
-      var $menu = jQuery('.menu--responsive');
-
-
-
-      $menu.each(function (i, el) {
-        // Contextual service widgets use native, keyboard-accessible buttons.
-        if (el.hasAttribute('data-cdc-context-group')) return;
-        console.log('element');
-        console.log(jQuery(el));
-
-        var widgetTite = jQuery('.title--widget', this).text()
-
-        jQuery('.title--widget', this).after('<a class="menu__toggle--page">'+widgetTite+' Menu</a>');
-        //var toggle = jQuery(this)
-        jQuery(this).on('click', '.menu__toggle--page', function () {
-          jQuery(this).toggleClass('active');
-          jQuery('.menu', el).toggleClass('active');
-          jQuery('.widget__header', el).toggleClass('active');
-        });
-      });
-
+      cdcBindPageMenus();
 
       console.log(ac_window.width());
 
@@ -545,3 +525,31 @@ jQuery(window).load(UTIL.init);
 
 
 
+
+// Bind only ordinary server-rendered controls, independently of window.load.
+function cdcBindPageMenus() {
+  var desktop = window.matchMedia('(min-width: 800px)');
+  document.querySelectorAll('button[data-cdc-page-menu]').forEach(function (button) {
+    if (button.getAttribute('data-cdc-bound') === 'true') return;
+    var widget = button.closest('.menu--responsive');
+    var menu = document.getElementById(button.getAttribute('aria-controls'));
+    if (!widget || widget.hasAttribute('data-cdc-context-group') || !menu || !widget.contains(menu)) return;
+    button.setAttribute('data-cdc-bound', 'true');
+    var header = button.closest('.widget__header');
+    function sync() {
+      button.setAttribute('aria-expanded', desktop.matches || menu.classList.contains('active') ? 'true' : 'false');
+    }
+    button.addEventListener('click', function () {
+      var open = !menu.classList.contains('active');
+      menu.classList.toggle('active', open);
+      button.classList.toggle('active', open);
+      if (header) header.classList.toggle('active', open);
+      sync();
+    });
+    if (desktop.addEventListener) desktop.addEventListener('change', sync);
+    else desktop.addListener(sync);
+    sync();
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cdcBindPageMenus);
+else cdcBindPageMenus();
