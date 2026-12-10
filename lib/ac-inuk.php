@@ -24,3 +24,5 @@ require( get_template_directory() . '/lib/ac-staff-member-clear-cache.php' );
 //require( get_template_directory() . '/lib/extras/custom-header.php' );
 
 require( get_template_directory() . '/lib/ac-service-navigation.php' );
+
+require( get_template_directory() . '/lib/ac-ppc.php' );

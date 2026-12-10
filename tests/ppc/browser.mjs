@@ -1,0 +1,11 @@
+import {homedir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {mkdir} from 'node:fs/promises';
+export const origin=process.env.CDC_PPC_TEST_ORIGIN || 'https://cathedraldentalclinic.ddev.site';
+const url=new URL(origin);
+if(url.protocol!=='https:' || !url.hostname.endsWith('.ddev.site')) throw new Error('PPC browser tests are restricted to local HTTPS DDEV hosts.');
+export const output=process.env.CDC_PPC_TEST_OUTPUT || '/tmp/cdc-ppc';
+await mkdir(output,{recursive:true});
+const modulePath=process.env.CDC_PLAYWRIGHT_PATH || join(homedir(),'Tools/ac-timber-browser/node_modules/playwright/index.mjs');
+export const {chromium}=await import(pathToFileURL(modulePath).href);

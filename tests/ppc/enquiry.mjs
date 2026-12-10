@@ -1,0 +1,21 @@
+import {chromium, origin, output} from './browser.mjs';
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+const browser=await chromium.launch({headless:true});const ctx=await browser.newContext({ignoreHTTPSErrors:true});const p=await ctx.newPage();
+const result={errors:[],external:[],checks:[]};p.on('pageerror',e=>result.errors.push(e.message));p.on('request',r=>{if(!r.url().startsWith(origin))result.external.push(r.url())});
+await p.goto(origin+'/lp/new-patients/',{waitUntil:'networkidle'});
+await p.evaluate(()=>{window.mailSentEvents=0;document.addEventListener('wpcf7mailsent',()=>window.mailSentEvents++);});
+await p.locator('input[type=checkbox]').check();await p.locator('input[type=submit]').click();
+await p.waitForFunction(()=>document.querySelector('form.wpcf7-form').dataset.status==='invalid');
+assert.equal(await p.locator('[aria-invalid=true]').count(),3);result.checks.push('Empty required fields rejected');
+await p.locator('#ppc-name').fill('Local Test');await p.locator('#ppc-email').fill('not-an-email');await p.locator('#ppc-tel').fill('02920382671');await p.locator('input[type=submit]').click();
+await p.waitForFunction(()=>document.querySelector('#ppc-email').getAttribute('aria-invalid')==='true');result.checks.push('Invalid email rejected');
+await p.locator('#ppc-email').fill('ppc-test@example.invalid');await p.locator('input[type=checkbox]').uncheck();assert.equal(await p.locator('input[type=submit]').isDisabled(),true);result.checks.push('Privacy acceptance required');await p.locator('input[type=checkbox]').check();await p.locator('input[type=submit]').click();
+await p.waitForFunction(()=>['sent','failed','spam'].includes(document.querySelector('form.wpcf7-form').dataset.status));
+result.status=await p.locator('form.wpcf7-form').getAttribute('data-status');result.message=await p.locator('.wpcf7-response-output').textContent();assert.equal(result.status,'sent');assert.equal(await p.evaluate(()=>window.mailSentEvents),1);result.checks.push('Successful local submission emits exactly one native wpcf7mailsent event');
+assert.equal(result.external.length,0);assert.equal(result.errors.length,0);
+const links=await p.locator('a[href]').evaluateAll(ns=>[...new Set(ns.map(n=>n.getAttribute('href')).filter(h=>h.startsWith('/')&&!h.startsWith('//')))]);
+result.links=[];for(const href of links){const r=await ctx.request.get(origin+href);result.links.push({href,status:r.status()});assert.ok(r.status()<400,href);}
+result.tel=await p.locator('a[href^="tel:"]').evaluateAll(ns=>ns.map(n=>n.getAttribute('href')));assert.ok(result.tel.every(t=>t==='tel:02920382671'));
+result.performance=await p.evaluate(()=>({navigation:performance.getEntriesByType('navigation').map(n=>({domContentLoaded:n.domContentLoadedEventEnd,response:n.responseEnd,load:n.loadEventEnd})),resources:performance.getEntriesByType('resource').length,bytes:performance.getEntriesByType('resource').reduce((s,r)=>s+r.transferSize,0)}));
+await writeFile(output+'/tests.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));await browser.close();
