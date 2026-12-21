@@ -186,6 +186,31 @@
   }
 }
 
+
+// Keep enquiry forms aligned with the surrounding content on mobile.
+.form--register,
+.form-contact--primary {
+  @include media-query(palm) {
+    form {
+      padding-top: 0;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .form__header {
+      margin: 0;
+    }
+    .title--form {
+      &,
+      .remodal &,
+      .rtl & {
+        text-align: center;
+        padding: 0;
+        margin: 0 0 ($base-spacing-unit / $base-font-size) * 1rem;
+      }
+    }
+  }
+}
+
 cf7-mail-sent-ok {
   background: none repeat scroll 0 0 #fff;
   border: 1px solid green;
